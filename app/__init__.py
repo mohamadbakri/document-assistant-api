@@ -1,0 +1,2 @@
+"""Grounded Document Assistant API."""
+
