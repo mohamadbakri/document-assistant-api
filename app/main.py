@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.database import Base, SessionLocal, engine, get_db
+from app.database import Base, engine, get_db
 from app.models import Chunk, Document
 from app.rag import answer_question, embed_texts, extract_pdf_pages, retrieve, safe_pdf_filename, split_text
 from app.schemas import ChatOut, ChatRequest, DocumentOut, SearchOut, SourceOut
@@ -89,20 +89,16 @@ def upload_document(
         raise openai_error(exc) from exc
 
     document = Document(filename=filename, sha256=digest, page_count=len(pages))
-    session.add(document)
-    session.flush()
-    session.add_all(
-        [
+    document.chunks = [
             Chunk(
-                document_id=document.id,
                 page_number=page_number,
                 chunk_index=chunk_index,
                 content=piece,
                 embedding=vector,
             )
             for (page_number, chunk_index, piece), vector in zip(pieces, vectors, strict=True)
-        ]
-    )
+    ]
+    session.add(document)
     try:
         session.commit()
     except IntegrityError:
@@ -131,7 +127,7 @@ def list_documents(session: Annotated[Session, Depends(get_db)]) -> list[Documen
     return list(session.scalars(select(Document).order_by(Document.created_at.desc())))
 
 
-@app.delete("/documents/{document_id}", status_code=204)
+@app.delete("/documents/{document_id}", status_code=204, response_model=None)
 def delete_document(
     document_id: UUID,
     session: Annotated[Session, Depends(get_db)],

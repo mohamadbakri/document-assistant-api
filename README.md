@@ -63,6 +63,17 @@ Run the evaluation against the running API:
 
 The script reports mean Recall@k and mean reciprocal rank. It measures whether retrieval finds the labeled source documents; it does not score answer correctness. Keep the evaluation set separate from documents used to tune chunking or prompts when you want an unbiased comparison.
 
+## Citation checks
+
+The API returns only cited passages. Missing, malformed, or unknown markers yield an answer of **UNKNOWN** with an empty citation list. For instance, if retrieval produced S1 and S2, a response citing S9 is discarded. This verifies marker membership. A real page can still be cited for the wrong claim.
+
+Run the offline checks with Python 3.12 from the project root:
+
+    python -m pip install -e ".[dev]"
+    python -m pytest -q
+
+The route checks simulate model and retrieval responses. A live deployment additionally requires PostgreSQL with pgvector and an OpenAI key.
+
 ## Configuration
 
 | Variable | Default | Purpose |

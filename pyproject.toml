@@ -21,7 +21,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["ruff>=0.11,<1"]
+dev = ["ruff>=0.11,<1", "pytest>=8,<10", "httpx>=0.27,<1"]
 
 [tool.setuptools.packages.find]
 include = ["app*"]
